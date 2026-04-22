@@ -1,0 +1,33 @@
+config WS2812_PWM
+	bool "WS2812 PWM LED strip driver"
+	default y
+	depends on DT_HAS_WORLDSEMI_WS2812_PWM_ENABLED
+	select PWM
+	select LED_STRIP
+	help
+	  Enable the WS2812 PWM + DMA LED strip driver.
+
+if WS2812_PWM
+
+config WS2812_PWM_CPU_FALLBACK
+	bool "Use synchronous per-bit CPU fallback (testing only)"
+	default n
+	help
+	  If enabled and no DMA backend is registered, the driver will
+	  attempt to ship the bitstream by calling pwm_set_cycles() for
+	  every bit from the CPU. This will NOT meet WS2812B timing on
+	  almost any real hardware and is only useful for bring-up,
+	  simulation, or logic-analyzer smoke tests.
+
+config WS2812_PWM_STM32
+	bool "STM32 DMA backend"
+	default y
+	depends on SOC_FAMILY_STM32
+	depends on DMA_STM32
+	select USE_STM32_LL_TIM
+	help
+	  Use the STM32 LL + Zephyr DMA API backend to stream the WS2812
+	  bitstream to the PWM timer's compare register on each update
+	  event. No HAL code is linked in.
+
+endif # WS2812_PWM

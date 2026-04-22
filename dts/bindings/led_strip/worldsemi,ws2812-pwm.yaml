@@ -1,0 +1,76 @@
+description: |
+  WS2812 / WS2812B LED strip controller driven by a PWM peripheral
+  whose compare/duty-cycle register is fed by DMA.
+  
+  The PWM period must be programmed (via the `pwms` cells) to the
+  WS2812 bit time, typically 1250 ns (800 kHz). The driver derives
+  the "0 bit" and "1 bit" high-pulse widths from this period and the
+  properties below, builds a bit-per-entry DMA buffer, and streams it
+  through the PWM channel.
+
+compatible: "worldsemi,ws2812-pwm"
+
+include: [led-strip.yaml, base.yaml]
+
+properties:
+  pwms:
+    required: true
+    type: phandle-array
+    description: |
+      PWM channel used to drive the data line. The period encoded in
+      the specifier must equal the WS2812 bit time (e.g. 1250 ns).
+
+  chain-length:
+    type: int
+    required: true
+    description: Number of LEDs in the strip.
+
+  color-mapping:
+    type: array
+    required: true
+    description: |
+      Channel-to-color mapping, e.g.
+      <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>
+
+  reset-delay:
+    type: int
+    default: 80
+    description: |
+      Minimum low time, in microseconds, appended after the bitstream
+      to latch the frame. WS2812B needs >= 50 us; 80 us is a safe
+      default.
+
+  zero-pulse-ns:
+    type: int
+    default: 300
+    description: High-pulse width for a "0" bit, in nanoseconds (T0H).
+
+  one-pulse-ns:
+    type: int
+    default: 800
+    description: High-pulse width for a "1" bit, in nanoseconds (T1H).
+
+  dmas:
+    type: phandle-array
+    required: false
+    description: |
+      Optional DMA channel that feeds the PWM compare register on each
+      timer update. Only consumed by SoC-specific backends (e.g. the
+      STM32 backend).
+
+      STM32F4 example (DMA1 Stream 2, slot 5 = TIM3_UP on STM32F405,
+      cells are <channel, slot, channel-config, features>):
+
+        dmas = <&dma1 2 5
+                (STM32_DMA_MEMORY_TO_PERIPH |
+                 STM32_DMA_MEM_INC |
+                 STM32_DMA_PERIPH_NO_INC |
+                 STM32_DMA_PRIORITY_HIGH)
+                0>;
+
+  dma-names:
+    type: string-array
+    required: false
+    description: |
+      Name of the DMA channel above. The STM32 backend expects "update".
+      

@@ -1,0 +1,6 @@
+name: ws2812b-pwm
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

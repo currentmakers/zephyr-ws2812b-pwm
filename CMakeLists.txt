@@ -1,0 +1,3 @@
+zephyr_library()
+zephyr_library_sources_ifdef(CONFIG_WS2812_PWM drivers/led_strip/ws2812_pwm.c)
+zephyr_library_sources_ifdef(CONFIG_WS2812_PWM_STM32 drivers/led_strip/ws2812_pwm_stm32_dma_backend.c)
