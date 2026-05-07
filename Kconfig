@@ -23,7 +23,7 @@ config WS2812_PWM_STM32
 	bool "STM32 DMA backend"
 	default y
 	depends on SOC_FAMILY_STM32
-	depends on DMA_STM32
+	depends on (DMA_STM32 || DMA_STM32U5)
 	select USE_STM32_LL_TIM
 	help
 	  Use the STM32 LL + Zephyr DMA API backend to stream the WS2812
