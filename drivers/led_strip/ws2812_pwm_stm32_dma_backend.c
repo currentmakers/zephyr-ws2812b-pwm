@@ -18,6 +18,7 @@
 
 #define DT_DRV_COMPAT worldsemi_ws2812_pwm
 
+#include <zephyr/cache.h>
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/dma.h>
@@ -150,6 +151,11 @@ int ws2812_pwm_transmit(const struct device *dev,
 		.complete_callback_en = 0, /* fire only on final completion */
 		.error_callback_dis   = 0,
 	};
+
+	/* The DMA reads memory, not the D-cache (Cortex-M7): write the
+	 * freshly encoded bitstream back first. A no-op without a D-cache.
+	 */
+	sys_cache_data_flush_range((void *)buf, len * sizeof(ws2812_pwm_slot_t));
 
 	k_sem_reset(&b->done);
 	b->xfer_status = 0;
